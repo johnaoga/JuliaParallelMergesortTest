@@ -1,7 +1,7 @@
 #!/bin/bash
 #SBATCH --job-name=bench_distributed
-#SBATCH --output=logs/distributed_%j.out
-#SBATCH --error=logs/distributed_%j.err
+#SBATCH --output=%x_%j.out
+#SBATCH --error=%x_%j.err
 #SBATCH --nodes=2
 #SBATCH --ntasks=8
 #SBATCH --cpus-per-task=1
@@ -10,7 +10,8 @@
 
 # ── Configuration ──────────────────────────────────────────────
 N=${1:-10000000}
-PROJECT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+# PROJECT_DIR is either exported by run_all.sh or derived from SLURM_SUBMIT_DIR
+PROJECT_DIR="${PROJECT_DIR:-${SLURM_SUBMIT_DIR:-.}}"
 export BENCH_OUTDIR="${PROJECT_DIR}/results"
 export BENCH_RUN_ID="${SLURM_JOB_ID:-$$}"
 

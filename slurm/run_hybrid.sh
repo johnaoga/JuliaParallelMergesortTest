@@ -1,7 +1,7 @@
 #!/bin/bash
 #SBATCH --job-name=bench_hybrid
-#SBATCH --output=logs/hybrid_%j.out
-#SBATCH --error=logs/hybrid_%j.err
+#SBATCH --output=%x_%j.out
+#SBATCH --error=%x_%j.err
 #SBATCH --nodes=2
 #SBATCH --ntasks=4
 #SBATCH --cpus-per-task=4
@@ -11,7 +11,8 @@
 # ── Configuration ──────────────────────────────────────────────
 N=${1:-10000000}
 NTHREADS=${SLURM_CPUS_PER_TASK:-4}
-PROJECT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+# PROJECT_DIR is either exported by run_all.sh or derived from SLURM_SUBMIT_DIR
+PROJECT_DIR="${PROJECT_DIR:-${SLURM_SUBMIT_DIR:-.}}"
 export BENCH_OUTDIR="${PROJECT_DIR}/results"
 export BENCH_RUN_ID="${SLURM_JOB_ID:-$$}"
 export JULIA_NUM_THREADS="${NTHREADS}"

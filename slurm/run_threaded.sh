@@ -1,7 +1,7 @@
 #!/bin/bash
 #SBATCH --job-name=bench_threaded
-#SBATCH --output=logs/threaded_%j.out
-#SBATCH --error=logs/threaded_%j.err
+#SBATCH --output=%x_%j.out
+#SBATCH --error=%x_%j.err
 #SBATCH --nodes=1
 #SBATCH --ntasks=1
 #SBATCH --cpus-per-task=8
@@ -11,7 +11,8 @@
 # ── Configuration ──────────────────────────────────────────────
 N=${1:-10000000}
 NTHREADS=${SLURM_CPUS_PER_TASK:-8}
-PROJECT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+# PROJECT_DIR is either exported by run_all.sh or derived from SLURM_SUBMIT_DIR
+PROJECT_DIR="${PROJECT_DIR:-${SLURM_SUBMIT_DIR:-.}}"
 export BENCH_OUTDIR="${PROJECT_DIR}/results"
 export BENCH_RUN_ID="${SLURM_JOB_ID:-$$}"
 export JULIA_NUM_THREADS="${NTHREADS}"

@@ -7,7 +7,7 @@ set -euo pipefail
 
 N=${1:-10000000}
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-PROJECT_DIR="$(cd "${SCRIPT_DIR}/.." && pwd)"
+export PROJECT_DIR="$(cd "${SCRIPT_DIR}/.." && pwd)"
 
 mkdir -p "${PROJECT_DIR}/logs" "${PROJECT_DIR}/results" "${PROJECT_DIR}/report"
 
@@ -20,19 +20,19 @@ echo ""
 
 # Submit jobs and capture job IDs
 echo "Submitting serial benchmark …"
-JID_SERIAL=$(sbatch --parsable "${SCRIPT_DIR}/run_serial.sh" "${N}")
+JID_SERIAL=$(sbatch --parsable --export=ALL,PROJECT_DIR="${PROJECT_DIR}" "${SCRIPT_DIR}/run_serial.sh" "${N}")
 echo "  Job ID: ${JID_SERIAL}"
 
 echo "Submitting threaded benchmark …"
-JID_THREADED=$(sbatch --parsable "${SCRIPT_DIR}/run_threaded.sh" "${N}")
+JID_THREADED=$(sbatch --parsable --export=ALL,PROJECT_DIR="${PROJECT_DIR}" "${SCRIPT_DIR}/run_threaded.sh" "${N}")
 echo "  Job ID: ${JID_THREADED}"
 
 echo "Submitting distributed benchmark …"
-JID_DISTRIBUTED=$(sbatch --parsable "${SCRIPT_DIR}/run_distributed.sh" "${N}")
+JID_DISTRIBUTED=$(sbatch --parsable --export=ALL,PROJECT_DIR="${PROJECT_DIR}" "${SCRIPT_DIR}/run_distributed.sh" "${N}")
 echo "  Job ID: ${JID_DISTRIBUTED}"
 
 echo "Submitting hybrid benchmark …"
-JID_HYBRID=$(sbatch --parsable "${SCRIPT_DIR}/run_hybrid.sh" "${N}")
+JID_HYBRID=$(sbatch --parsable --export=ALL,PROJECT_DIR="${PROJECT_DIR}" "${SCRIPT_DIR}/run_hybrid.sh" "${N}")
 echo "  Job ID: ${JID_HYBRID}"
 
 echo ""
@@ -49,6 +49,7 @@ DEPS="afterok:${JID_SERIAL}:${JID_THREADED}:${JID_DISTRIBUTED}:${JID_HYBRID}"
 JID_REPORT=$(sbatch --parsable \
     --dependency="${DEPS}" \
     --job-name=bench_report \
+    --export=ALL,PROJECT_DIR="${PROJECT_DIR}" \
     --output="${PROJECT_DIR}/logs/report_%j.out" \
     --error="${PROJECT_DIR}/logs/report_%j.err" \
     --nodes=1 --ntasks=1 --cpus-per-task=1 \
